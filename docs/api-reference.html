@@ -1,0 +1,986 @@
+<title>Stellar Security SDK Reference</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: fixed left rail of sections + single reading column; rail folds into a disclosure on phones */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #141a24;
+  --muted: #5a6474;
+  --line: #dfe3ea;
+  --accent: #0b6e72;
+  --accent-soft: #e2f1f1;
+  --code-bg: #eef1f5;
+  --ok: #1a7f37; --warn: #9a6700; --bad: #c4282f;
+  --f-text: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f141b; --surface: #161d27; --ink: #e6eaf0; --muted: #98a3b3; --line: #273142;
+  --accent: #4fc3c0; --accent-soft: #15302f; --code-bg: #1b2430;
+  --ok: #4ac26b; --warn: #d6a33a; --bad: #f0716f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f141b; --surface: #161d27; --ink: #e6eaf0; --muted: #98a3b3; --line: #273142;
+  --accent: #4fc3c0; --accent-soft: #15302f; --code-bg: #1b2430;
+  --ok: #4ac26b; --warn: #d6a33a; --bad: #f0716f; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-text); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.top { border-bottom: 1px solid var(--line); background: var(--surface);
+  padding-block: 28px 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top-in { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; }
+.eyebrow { font: 500 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.top h1 { margin: 8px 0 6px; font-size: clamp(26px, 4vw, 34px); line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.top p { margin: 0; color: var(--muted); max-width: 62ch; }
+.install { display: flex; align-items: center; gap: 8px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 8px 8px 14px; font: 13px var(--f-mono); max-width: 100%; }
+.install code { overflow-x: auto; white-space: nowrap; }
+.install button { font: 500 12px var(--f-text); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 6px 10px; cursor: pointer; flex: none; }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.pill { font: 500 12px/1 var(--f-mono); padding: 6px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px;
+  padding-block: 32px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+nav.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; max-height: calc(100vh - 40px); overflow: auto; }
+nav.rail .lbl { font: 500 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+nav.rail .links { display: flex; flex-direction: column; gap: 2px; }
+nav.rail a { color: var(--muted); text-decoration: none; padding: 5px 10px; border-left: 2px solid transparent; font-size: 14px; }
+nav.rail a:hover { color: var(--ink); }
+nav.rail a.on { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); }
+nav.rail summary { display: none; }
+
+main { min-width: 0; max-width: 820px; }
+main h2 { font-size: 24px; line-height: 1.25; margin: 56px 0 14px; padding-top: 8px; text-wrap: balance; scroll-margin-top: 16px; }
+main h2:first-child { margin-top: 0; }
+main h3 { font-size: 17px; margin: 32px 0 10px; scroll-margin-top: 16px; }
+main h3 code { font-size: 15px; }
+.anchor { float: left; margin-left: -22px; width: 22px; color: var(--line); text-decoration: none; font-weight: 400; }
+h2:hover .anchor, h3:hover .anchor { color: var(--muted); }
+main p, main li { max-width: 68ch; }
+main ul { padding-left: 20px; }
+code { font: 0.88em var(--f-mono); background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { position: relative; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+pre code { background: none; padding: 0; overflow-wrap: normal; font-size: inherit; }
+pre .copy { position: absolute; top: 8px; right: 8px; font: 500 11px var(--f-text); border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 5px; padding: 4px 8px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+pre:hover .copy, pre .copy:focus-visible { opacity: 1; }
+@media (hover: none) { pre .copy { opacity: 1; } }
+.tbl { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 12px var(--f-mono); letter-spacing: .03em; color: var(--muted); background: var(--bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+.d { font-weight: 500; } .d-allow { color: var(--ok); } .d-warn { color: var(--warn); } .d-block { color: var(--bad); }
+footer { color: var(--muted); font-size: 13px; margin-top: 64px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 16px; }
+  nav.rail { position: static; max-height: none; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 4px 12px; }
+  nav.rail summary { display: block; cursor: pointer; padding: 10px 0; font-weight: 500; }
+  nav.rail .lbl { display: none; }
+  nav.rail .links { padding-bottom: 10px; }
+  .anchor { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div>
+      <div class="eyebrow">Merkle Science · Developer reference</div>
+      <h1>Security SDK for Stellar</h1>
+      <p>Screen recipients, preflight transactions before signing, monitor deposits and react to risk changes in Stellar wallets and dApps, on the Merkle Science Compass API.</p>
+      <div class="meta">
+        <span class="pill">v0.1.0</span><span class="pill">Compass API v4.2</span><span class="pill">Stellar chain code 13</span><span class="pill">0 runtime deps</span>
+      </div>
+    </div>
+    <div class="install"><code id="inst">npm i @merklescience/stellar-security-sdk</code><button type="button" id="copy-install">Copy</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="rail" aria-label="Sections">
+    <details id="navd" open>
+      <summary>Sections</summary>
+      <p class="lbl">On this page</p>
+      <div class="links">
+<a href="#1-architecture">Architecture</a>
+<a href="#2-install">Install</a>
+<a href="#3-quickstart">Quickstart</a>
+<a href="#4-merklescienceclient"><code>MerkleScienceClient</code></a>
+<a href="#5-stellarsecurityguard"><code>StellarSecurityGuard</code></a>
+<a href="#6-risk-policy">Risk policy</a>
+<a href="#7-createsecurityhandler-http-api-for-your-front-end"><code>createSecurityHandler</code> - HTTP API for your front-end</a>
+<a href="#8-securityclient-browser"><code>SecurityClient</code> (<code>/browser</code>)</a>
+<a href="#9-stellar-utilities">Stellar utilities</a>
+<a href="#10-webhooks">Webhooks</a>
+<a href="#11-errors-retries-and-rate-limits">Errors, retries and rate limits</a>
+<a href="#12-reference-tables">Reference tables</a>
+<a href="#13-wallet-integration-guide-decaf-style-wallet">Wallet integration guide (Decaf-style wallet)</a>
+<a href="#14-security-checklist">Security checklist</a>
+      </div>
+    </details>
+  </nav>
+  <main>
+<h2 id="1-architecture"><a class="anchor" href="#1-architecture" aria-hidden="true">#</a>1. Architecture</h2>
+<pre><code> Wallet / dApp (browser, mobile)            Your backend                         Merkle Science
+ ------------------------------            ----------------------------          ----------------
+ SecurityClient  -- POST /screen/* -----&gt;  createSecurityHandler                 Compass API v4.2
+   - validates StrKey locally              StellarSecurityGuard  -- X-API-KEY -&gt; /addresses/
+   - extracts counterparties on-device       - policy -&gt; allow/warn/block        /transactions/
+                                             - cache, rate limit, retries        /customers/ ...
+                                           createWebhookHandler  &lt;-- X-WEBHOOK-KEY -- risk updates
+</code></pre>
+<p>The Merkle Science API key is a server secret. The SDK is split so the key never ships to users:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Entry point</th>
+<th>Runs on</th>
+<th>Holds API key</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@merklescience/stellar-security-sdk</code></td>
+<td>Backend</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>@merklescience/stellar-security-sdk/browser</code></td>
+<td>Wallet / dApp</td>
+<td>No</td>
+</tr>
+</tbody></table>
+</div><h2 id="2-install"><a class="anchor" href="#2-install" aria-hidden="true">#</a>2. Install</h2>
+<pre><code class="language-bash">npm i @merklescience/stellar-security-sdk
+# optional, for XDR parsing and building transactions
+npm i @stellar/stellar-sdk
+</code></pre>
+<p>Get an API key in Compass: workspace settings &gt; API Keys.</p>
+<h2 id="3-quickstart"><a class="anchor" href="#3-quickstart" aria-hidden="true">#</a>3. Quickstart</h2>
+<pre><code class="language-ts">import { MerkleScienceClient, StellarSecurityGuard } from &quot;@merklescience/stellar-security-sdk&quot;;
+
+const guard = new StellarSecurityGuard({
+  client: new MerkleScienceClient({ apiKey: process.env.MERKLE_API_KEY! }),
+});
+
+const check = await guard.screenAddress(&quot;GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN&quot;);
+// { address, decision: <span class="d d-allow">&quot;allow&quot;</span> | <span class="d d-warn">&quot;warn&quot;</span> | <span class="d d-block">&quot;block&quot;</span>, riskLevel, riskLevelVerbose, reasons, report }
+</code></pre>
+
+<h2 id="4-merklescienceclient"><a class="anchor" href="#4-merklescienceclient" aria-hidden="true">#</a>4. <code>MerkleScienceClient</code></h2>
+<p>Typed 1:1 wrapper over the Compass REST API.</p>
+<pre><code class="language-ts">new MerkleScienceClient(options: MerkleScienceClientOptions)
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>apiKey</code></td>
+<td><code>string</code></td>
+<td>required</td>
+<td>Sent as <code>X-API-KEY</code>. Server-side only.</td>
+</tr>
+<tr>
+<td><code>baseUrl</code></td>
+<td><code>string</code></td>
+<td><code>https://api.merklescience.com/api/v4.2/</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>timeoutMs</code></td>
+<td><code>number</code></td>
+<td><code>15000</code></td>
+<td>Per attempt.</td>
+</tr>
+<tr>
+<td><code>retry</code></td>
+<td><code>RetryOptions</code></td>
+<td><code>RETRY_INTERACTIVE</code></td>
+<td><code>{ retries, delaysMs, jitter }</code>.</td>
+</tr>
+<tr>
+<td><code>rateLimit</code></td>
+<td><code>false | { windows?, maxQueueMs? }</code></td>
+<td>100/min, 1,000/h, 10,000/day, queue up to 5s</td>
+<td>Client-side quota guard.</td>
+</tr>
+<tr>
+<td><code>fetch</code></td>
+<td><code>typeof fetch</code></td>
+<td>global <code>fetch</code></td>
+<td>Inject for tests or custom agents.</td>
+</tr>
+<tr>
+<td><code>userAgent</code></td>
+<td><code>string</code></td>
+<td>SDK name/version</td>
+<td></td>
+</tr>
+</tbody></table>
+</div><h3 id="addresses"><a class="anchor" href="#addresses" aria-hidden="true">#</a>Addresses</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>HTTP</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>screenAddress(req)</code></td>
+<td><code>POST /addresses/</code></td>
+<td><code>AddressReport</code></td>
+</tr>
+<tr>
+<td><code>listAddresses(query?)</code></td>
+<td><code>GET /addresses/</code></td>
+<td><code>Paginated&lt;AddressReport&gt;</code></td>
+</tr>
+<tr>
+<td><code>archiveAddress(ref)</code></td>
+<td><code>POST /addresses/archive/</code></td>
+<td><code>{ info }</code></td>
+</tr>
+<tr>
+<td><code>addressReportPdf(ref &amp; { sections? })</code></td>
+<td><code>POST /addresses/report/</code></td>
+<td><code>ArrayBuffer</code> (PDF)</td>
+</tr>
+<tr>
+<td><code>getAddressAlerts(query?)</code></td>
+<td><code>GET /addresses/alerts/</code></td>
+<td><code>Paginated&lt;Alert&gt;</code></td>
+</tr>
+<tr>
+<td><code>resolveAddressAlerts(ref &amp; { id? })</code></td>
+<td><code>POST /addresses/alerts/resolve/</code></td>
+<td><code>{ info }</code></td>
+</tr>
+</tbody></table>
+</div><p><code>ScreenAddressRequest</code></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>identifier</code></td>
+<td><code>string</code></td>
+<td>yes</td>
+<td>Address to assess. For Stellar, a <code>G...</code> account (resolve <code>M...</code> first - the guard does this for you).</td>
+</tr>
+<tr>
+<td><code>blockchain</code></td>
+<td><code>number</code></td>
+<td>yes</td>
+<td>Blockchain code. Stellar = <code>13</code>.</td>
+</tr>
+<tr>
+<td><code>customer_id</code></td>
+<td><code>string</code></td>
+<td>no</td>
+<td>Link the address to a customer profile.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>1 | 2</code></td>
+<td>no</td>
+<td><code>1</code> deposit address of the customer, <code>2</code> withdrawal destination. Requires <code>customer_id</code>.</td>
+</tr>
+<tr>
+<td><code>show_alerts</code></td>
+<td><code>boolean</code></td>
+<td>no</td>
+<td>Include the top 10 priority alerts in the response.</td>
+</tr>
+<tr>
+<td><code>rule_tags</code></td>
+<td><code>string[]</code></td>
+<td>no</td>
+<td>Compass &quot;Rule Tags&quot;. Send <code>[]</code> to clear.</td>
+</tr>
+</tbody></table>
+</div><p><code>AddressReport</code> (abridged)</p>
+<pre><code class="language-ts">{
+  identifier, blockchain, blockchain_verbose, customer_id, type, type_verbose,
+  total_incoming_value, total_incoming_value_usd, total_outgoing_value, total_outgoing_value_usd,
+  balance, earliest_transaction_time, latest_transaction_time,
+  risk_level: 0-5, risk_level_verbose,
+  originator: Exposure[], beneficiary: Exposure[],   // { tag_type_verbose, tag_subtype_verbose, tag_name_verbose, total_value_usd, exposure_type }
+  tags: { owner, user }, custom_tags, digital_assets: [{ name, symbol }],
+  alerts?: Alert[], created_at, updated_at
+}
+</code></pre>
+<h3 id="transactions"><a class="anchor" href="#transactions" aria-hidden="true">#</a>Transactions</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>HTTP</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>screenTransaction(req)</code></td>
+<td><code>POST /transactions/</code></td>
+<td><code>TransactionReport</code></td>
+</tr>
+<tr>
+<td><code>listTransactions(query?)</code></td>
+<td><code>GET /transactions/</code></td>
+<td><code>Paginated&lt;TransactionReport&gt;</code></td>
+</tr>
+<tr>
+<td><code>archiveTransaction(ref)</code></td>
+<td><code>POST /transactions/archive/</code></td>
+<td><code>{ info }</code></td>
+</tr>
+<tr>
+<td><code>transactionReportPdf(ref)</code></td>
+<td><code>POST /transactions/report/</code></td>
+<td><code>ArrayBuffer</code></td>
+</tr>
+</tbody></table>
+</div><p><code>ScreenTransactionRequest</code>: <code>identifier</code> (tx hash, required), <code>blockchain</code> (required), <code>customer_id</code>, <code>address</code> (customer&#39;s deposit/withdrawal address), <code>type</code> (<code>1</code>/<code>2</code>), <code>show_alerts</code>, <code>related_addresses</code> (enable continuous monitoring for specific addresses).</p>
+<p><code>TransactionReport</code> adds <code>address, value, value_usd, fee, fee_usd, block_timestamp, digital_assets[{ name, symbol, value, value_usd }]</code>.</p>
+<h3 id="customers"><a class="anchor" href="#customers" aria-hidden="true">#</a>Customers</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>HTTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>screenCustomer({ customer_id, show_alerts? })</code></td>
+<td><code>POST /customers/</code></td>
+</tr>
+<tr>
+<td><code>listCustomers({ risk_level?, q? })</code></td>
+<td><code>GET /customers/</code></td>
+</tr>
+<tr>
+<td><code>customerReportPdf(customer_id, sections?)</code></td>
+<td><code>POST /customers/report/</code></td>
+</tr>
+</tbody></table>
+</div><h3 id="cases"><a class="anchor" href="#cases" aria-hidden="true">#</a>Cases</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>HTTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>listCases()</code></td>
+<td><code>GET /cases/</code></td>
+</tr>
+<tr>
+<td><code>getCase(id)</code></td>
+<td><code>GET /cases/{id}/</code></td>
+</tr>
+<tr>
+<td><code>updateCase(id, { name?, status?, assigned_to? })</code></td>
+<td><code>PATCH /cases/{id}/</code></td>
+</tr>
+<tr>
+<td><code>getCaseComments(id)</code> / <code>addCaseComment(id, body)</code></td>
+<td><code>GET</code> / <code>POST /cases/{id}/comments/</code></td>
+</tr>
+<tr>
+<td><code>getCaseAddresses(id)</code> / <code>addCaseAddress(id, ref)</code></td>
+<td><code>GET</code> / <code>POST /cases/{id}/addresses/</code></td>
+</tr>
+<tr>
+<td><code>getCaseTransactions(id)</code> / <code>addCaseTransaction(id, ref)</code></td>
+<td><code>GET</code> / <code>POST /cases/{id}/transactions/</code></td>
+</tr>
+<tr>
+<td><code>getCaseCustomers(id)</code> / <code>addCaseCustomer(id, customer_id)</code></td>
+<td><code>GET</code> / <code>POST /cases/{id}/customers/</code></td>
+</tr>
+</tbody></table>
+</div><h3 id="reference-data"><a class="anchor" href="#reference-data" aria-hidden="true">#</a>Reference data</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>HTTP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getBlockchains()</code></td>
+<td><code>GET /blockchains/</code></td>
+</tr>
+<tr>
+<td><code>getDigitalAssets(blockchain)</code></td>
+<td><code>GET /blockchains/{blockchain}/digital-assets/</code></td>
+</tr>
+<tr>
+<td><code>getAlertStatuses()</code></td>
+<td><code>GET /alert-statuses/</code></td>
+</tr>
+<tr>
+<td><code>healthCheck()</code></td>
+<td><code>GET /health-check/</code> - per-chain sync status</td>
+</tr>
+</tbody></table>
+</div><h3 id="low-level"><a class="anchor" href="#low-level" aria-hidden="true">#</a>Low-level</h3>
+<pre><code class="language-ts">client.request&lt;T&gt;(method: &quot;GET&quot; | &quot;POST&quot; | &quot;PATCH&quot;, path: string, body?, query?, responseType?: &quot;json&quot; | &quot;binary&quot;): Promise&lt;T&gt;
+</code></pre>
+
+<h2 id="5-stellarsecurityguard"><a class="anchor" href="#5-stellarsecurityguard" aria-hidden="true">#</a>5. <code>StellarSecurityGuard</code></h2>
+<p>Turns Merkle Science reports into wallet decisions.</p>
+<pre><code class="language-ts">new StellarSecurityGuard(options: StellarSecurityGuardOptions)
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>client</code></td>
+<td><code>MerkleScienceClient</code></td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td><code>RiskPolicy</code></td>
+<td>see section 6</td>
+</tr>
+<tr>
+<td><code>cacheTtlMs</code></td>
+<td><code>number</code></td>
+<td><code>600000</code> (10 min). <code>0</code> disables.</td>
+</tr>
+<tr>
+<td><code>concurrency</code></td>
+<td><code>number</code></td>
+<td><code>4</code> parallel screens per preflight</td>
+</tr>
+<tr>
+<td><code>showAlerts</code></td>
+<td><code>boolean</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>screenRoles</code></td>
+<td><code>CounterpartyRole[]</code></td>
+<td>all except <code>operation_source</code></td>
+</tr>
+<tr>
+<td><code>screenContracts</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code> (enable if your plan covers Soroban contract ids)</td>
+</tr>
+<tr>
+<td><code>blockchain</code></td>
+<td><code>number</code></td>
+<td><code>13</code> (Stellar)</td>
+</tr>
+</tbody></table>
+</div><h3 id="screenaddress-address-ctx-role-promiseaddresscheck"><a class="anchor" href="#screenaddress-address-ctx-role-promiseaddresscheck" aria-hidden="true">#</a><code>screenAddress(address, ctx?, role?) =&gt; Promise&lt;AddressCheck&gt;</code></h3>
+<p>Accepts <code>G...</code>, <code>M...</code> (resolved to base account) or <code>C...</code>. Rejects secret seeds (<code>S...</code>) and malformed keys locally without calling the API. Never throws on API failure - returns <code>policy.onError</code>.</p>
+<p><code>ctx: { customerId?: string; direction?: &quot;incoming&quot; | &quot;outgoing&quot; }</code> - with <code>customerId</code>, <code>outgoing</code> maps to <code>type: 2</code>, <code>incoming</code> to <code>type: 1</code>.</p>
+<pre><code class="language-ts">interface AddressCheck {
+  address: string;              // normalised G.../C...
+  role?: CounterpartyRole;
+  decision: <span class="d d-allow">&quot;allow&quot;</span> | <span class="d d-warn">&quot;warn&quot;</span> | <span class="d d-block">&quot;block&quot;</span>;
+  riskLevel: number | null;     // 0-5
+  riskLevelVerbose: string | null;
+  reasons: Reason[];
+  report?: AddressReport;       // server-side only
+  cached?: boolean;
+}
+</code></pre>
+<h3 id="preflight-tx-ctx-extract-promiseverdict"><a class="anchor" href="#preflight-tx-ctx-extract-promiseverdict" aria-hidden="true">#</a><code>preflight(tx, ctx?, extract?) =&gt; Promise&lt;Verdict&gt;</code></h3>
+<p>Pre-sign check. Extracts every counterparty from a parsed <code>Transaction</code> / <code>FeeBumpTransaction</code> (see <code>extractCounterparties</code>), screens them in parallel and returns the worst decision.</p>
+<pre><code class="language-ts">interface Verdict {
+  decision: <span class="d d-allow">&quot;allow&quot;</span> | <span class="d d-warn">&quot;warn&quot;</span> | <span class="d d-block">&quot;block&quot;</span>;
+  riskLevel: number | null;   // max across checks
+  reasons: Reason[];
+  checks: AddressCheck[];
+  screenedAt: string;          // ISO timestamp - store for audit
+}
+</code></pre>
+<h3 id="screencounterparties-list-ctx-promiseverdict"><a class="anchor" href="#screencounterparties-list-ctx-promiseverdict" aria-hidden="true">#</a><code>screenCounterparties(list, ctx?) =&gt; Promise&lt;Verdict&gt;</code></h3>
+<p>Same as <code>preflight</code> for a pre-extracted <code>{ address, role }[]</code>. Only <code>destination</code> entries are linked to the customer; issuers/contracts are screened unlinked.</p>
+<h3 id="screenaddresses-addresses-ctx-promise-checks-summary"><a class="anchor" href="#screenaddresses-addresses-ctx-promise-checks-summary" aria-hidden="true">#</a><code>screenAddresses(addresses, ctx?) =&gt; Promise&lt;{ checks, summary }&gt;</code></h3>
+<p>Batch screening for bulk address checks (onboarding backfills, periodic rescreens, list imports). Accepts <code>G...</code>, <code>M...</code> and <code>C...</code>; dedupes after resolving muxed accounts; screens with bounded concurrency through the client quota guard. <code>ctx</code> adds <code>concurrency</code> and <code>onProgress(done, total)</code>. Returns one <code>AddressCheck</code> per unique address in input order and <code>summary: { allow, warn, block, total, durationMs }</code>. Never throws.</p>
+<h3 id="screentransaction-hash-ctx-promisetransactioncheck"><a class="anchor" href="#screentransaction-hash-ctx-promisetransactioncheck" aria-hidden="true">#</a><code>screenTransaction(hash, ctx?) =&gt; Promise&lt;TransactionCheck&gt;</code></h3>
+<p>Screen a settled transaction (deposit monitoring). <code>ctx</code> adds <code>customerAddress</code>. Also registers the transaction in Compass for continuous monitoring.</p>
+<h3 id="invalidate-address"><a class="anchor" href="#invalidate-address" aria-hidden="true">#</a><code>invalidate(address?)</code></h3>
+<p>Drop cached results for one address (or all). Call from your webhook handler.</p>
+
+<h2 id="6-risk-policy"><a class="anchor" href="#6-risk-policy" aria-hidden="true">#</a>6. Risk policy</h2>
+<pre><code class="language-ts">interface RiskPolicy {
+  blockAtRiskLevel?: number;   // default 4 (High)
+  warnAtRiskLevel?: number;    // default 3 (Medium)
+  blockAtAlertLevel?: number;  // default 4
+  warnAtAlertLevel?: number;   // default 3
+  blockEntityTypes?: string[]; // default [&quot;sanction&quot;] - matched against the owner entity type/subtype
+  onError?: Decision;          // default <span class="d d-warn">&quot;warn&quot;</span>
+  allowlist?: string[];        // always allow (your hot wallets, trusted anchors)
+  denylist?: string[];         // always block
+  entityCaps?: { ownerType: string; ownerSubtype?: string; maxDecision: Decision }[]; // default []
+}
+</code></pre>
+<p><code>WALLET_POLICY</code> caps KYC&#39;d exchanges (owner type &quot;Exchange&quot;, subtype &quot;Mandatory KYC and AML&quot;) at <code>warn</code>. Large regulated exchanges often score High or Critical from indirect exposure, and a self-custody user sending to one is usually funding their own exchange account. Applied to a Compass export of 26 screened Stellar addresses, the default policy blocked OKX, Nexo, Bybit and Crypto.com hot wallets; <code>WALLET_POLICY</code> turns those into warnings while scam, phishing and high-risk-organization addresses still block. Caps never apply when the owner itself matches <code>blockEntityTypes</code> (e.g. a sanctioned entity).</p>
+<pre><code class="language-ts">new StellarSecurityGuard({ client, policy: { ...WALLET_POLICY, onError: <span class="d d-warn">&quot;warn&quot;</span> } });
+</code></pre>
+<p>Evaluation order: secret seed / invalid -&gt; denylist -&gt; allowlist -&gt; risk level -&gt; alerts -&gt; entity type. The final decision is the most severe reason.</p>
+<p><code>Reason.code</code>: <code>risk_level | alert | entity_type | entity_cap | denylist | allowlist | invalid_address | secret_seed | screening_unavailable</code>.</p>
+<p>Helpers: <code>evaluateReport(report, resolvePolicy(p))</code>, <code>worst(...decisions)</code>, <code>DEFAULT_POLICY</code>, <code>WALLET_POLICY</code>.</p>
+
+<h2 id="7-createsecurityhandler-http-api-for-your-front-end"><a class="anchor" href="#7-createsecurityhandler-http-api-for-your-front-end" aria-hidden="true">#</a>7. <code>createSecurityHandler</code> - HTTP API for your front-end</h2>
+<p>A Fetch-API handler <code>(Request) =&gt; Promise&lt;Response&gt;</code>. Mount it in Next.js, Workers, Hono, Bun, Deno, or Express via <code>toNodeHandler</code>.</p>
+<pre><code class="language-ts">createSecurityHandler({
+  guard,
+  basePath: &quot;/api/security&quot;,
+  authorize: async (req) =&gt; ({ customerId: (await session(req)).userId }), // null =&gt; 401
+  parseTransaction: (xdr, np) =&gt; TransactionBuilder.fromXDR(xdr, np),       // enables { xdr } preflight
+  allowedOrigins: [&quot;https://app.yourwallet.com&quot;],
+  exposeReports: false,       // default - entity attribution stays on the server
+  maxCounterparties: 25,
+});
+</code></pre>
+<h3 id="endpoints"><a class="anchor" href="#endpoints" aria-hidden="true">#</a>Endpoints</h3>
+<p>All <code>POST</code>, JSON in/out, <code>Cache-Control: no-store</code>.</p>
+<p><code>POST {basePath}/screen/address</code></p>
+<pre><code class="language-json">{ &quot;address&quot;: &quot;G...&quot;, &quot;direction&quot;: &quot;outgoing&quot; }
+</code></pre>
+<p>Response: <code>AddressCheck</code> (without <code>report</code>).</p>
+<pre><code class="language-json">{
+  &quot;address&quot;: &quot;GBAD...&quot;,
+  &quot;role&quot;: null,
+  &quot;decision&quot;: <span class="d d-block">&quot;block&quot;</span>,
+  &quot;riskLevel&quot;: 5,
+  &quot;riskLevelVerbose&quot;: &quot;Critical&quot;,
+  &quot;reasons&quot;: [{ &quot;code&quot;: &quot;risk_level&quot;, &quot;decision&quot;: <span class="d d-block">&quot;block&quot;</span>, &quot;address&quot;: &quot;GBAD...&quot;, &quot;message&quot;: &quot;Risk level Critical (5)&quot; }],
+  &quot;cached&quot;: false
+}
+</code></pre>
+<p><code>POST {basePath}/screen/transaction</code></p>
+<pre><code class="language-json">{ &quot;hash&quot;: &quot;3389e9f0f1a65f19736cacf544c2e825313e8447f569233bb8db39aa607c8889&quot;, &quot;direction&quot;: &quot;incoming&quot;, &quot;customerAddress&quot;: &quot;G...&quot; }
+</code></pre>
+<p>Response: <code>TransactionCheck</code> - <code>{ hash, decision, riskLevel, riskLevelVerbose, reasons }</code>.</p>
+<p><code>POST {basePath}/preflight</code></p>
+<pre><code class="language-json">{ &quot;xdr&quot;: &quot;AAAAAgAAAAB...&quot;, &quot;networkPassphrase&quot;: &quot;Public Global Stellar Network ; September 2015&quot; }
+</code></pre>
+<p>or</p>
+<pre><code class="language-json">{ &quot;counterparties&quot;: [{ &quot;address&quot;: &quot;G...&quot;, &quot;role&quot;: &quot;destination&quot; }, { &quot;address&quot;: &quot;G...&quot;, &quot;role&quot;: &quot;asset_issuer&quot; }] }
+</code></pre>
+<p>Response: <code>Verdict</code>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Body</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200</td>
+<td>result</td>
+<td>Screened (including policy-driven failures, which come back as <code>decision</code> + <code>screening_unavailable</code>)</td>
+</tr>
+<tr>
+<td>400</td>
+<td><code>{ &quot;error&quot;: &quot;invalid_json&quot; | &quot;address_required&quot; | &quot;hash_required&quot; | &quot;invalid_xdr&quot; | &quot;xdr_not_supported&quot; | &quot;xdr_or_counterparties_required&quot; }</code></td>
+<td>Bad request</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>{ &quot;error&quot;: &quot;unauthorized&quot; }</code></td>
+<td><code>authorize</code> returned falsy</td>
+</tr>
+<tr>
+<td>404 / 405</td>
+<td><code>not_found</code> / <code>method_not_allowed</code></td>
+<td></td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="8-securityclient-browser"><a class="anchor" href="#8-securityclient-browser" aria-hidden="true">#</a>8. <code>SecurityClient</code> (<code>/browser</code>)</h2>
+<pre><code class="language-ts">import { SecurityClient, describeDecision } from &quot;@merklescience/stellar-security-sdk/browser&quot;;
+
+const security = new SecurityClient({
+  endpoint: &quot;https://api.yourwallet.com/api/security&quot;,
+  getHeaders: async () =&gt; ({ Authorization: `Bearer ${token}` }),
+  onError: <span class="d d-warn">&quot;warn&quot;</span>,      // decision if your backend is unreachable
+  timeoutMs: 10000,
+});
+</code></pre>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>screenAddress(address, direction?)</code></td>
+<td>Local StrKey validation first (secret seeds and typos never leave the device), then <code>/screen/address</code>.</td>
+</tr>
+<tr>
+<td><code>screenTransaction(hash, customerAddress?)</code></td>
+<td><code>/screen/transaction</code>.</td>
+</tr>
+<tr>
+<td><code>preflight({ xdr, networkPassphrase })</code></td>
+<td>Server parses the XDR.</td>
+</tr>
+<tr>
+<td><code>preflight({ transaction, extract? })</code></td>
+<td>Counterparties extracted on-device; only addresses are sent.</td>
+</tr>
+<tr>
+<td><code>describeDecision(decision)</code></td>
+<td>Default user-facing copy <code>{ title, body }</code>.</td>
+</tr>
+</tbody></table>
+</div><p>The browser entry also re-exports the Stellar utilities in section 9. Methods never throw; failures resolve to <code>onError</code>.</p>
+
+<h2 id="9-stellar-utilities"><a class="anchor" href="#9-stellar-utilities" aria-hidden="true">#</a>9. Stellar utilities</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>strKeyKind(key)</code></td>
+<td><code>&quot;account&quot; | &quot;muxed&quot; | &quot;contract&quot; | &quot;secret&quot; | &quot;unknown&quot;</code> - full CRC16 + canonical encoding check.</td>
+</tr>
+<tr>
+<td><code>isAccountId</code> / <code>isMuxedAccount</code> / <code>isContractId</code> / <code>isSecretSeed</code></td>
+<td>Predicates.</td>
+</tr>
+<tr>
+<td><code>toBaseAccount(key)</code></td>
+<td><code>M...</code> -&gt; <code>{ account: &quot;G...&quot;, muxedId }</code>; <code>G...</code> -&gt; <code>{ account }</code>; else <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>encodeStrKey(version, payload)</code></td>
+<td>Low-level encoder.</td>
+</tr>
+<tr>
+<td><code>isTransactionHash(hash)</code></td>
+<td>64 hex chars.</td>
+</tr>
+<tr>
+<td><code>extractCounterparties(tx, opts?)</code></td>
+<td>See below.</td>
+</tr>
+</tbody></table>
+</div><h3 id="extractcounterparties-tx-includeassetissuers-true-resolvecontract"><a class="anchor" href="#extractcounterparties-tx-includeassetissuers-true-resolvecontract" aria-hidden="true">#</a><code>extractCounterparties(tx, { includeAssetIssuers = true, resolveContract? })</code></h3>
+<p>Returns <code>Counterparty[]</code> - <code>{ address, raw, muxedId?, role, operationIndex, operationType, asset?, amount? }</code>, deduplicated by address and role, excluding the transaction&#39;s own source.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Roles extracted</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>payment</code></td>
+<td>destination, asset_issuer</td>
+</tr>
+<tr>
+<td><code>pathPaymentStrictSend</code> / <code>pathPaymentStrictReceive</code></td>
+<td>destination, issuers of send/dest/path assets</td>
+</tr>
+<tr>
+<td><code>createAccount</code>, <code>accountMerge</code></td>
+<td>destination</td>
+</tr>
+<tr>
+<td><code>createClaimableBalance</code></td>
+<td>every claimant as destination, asset_issuer</td>
+</tr>
+<tr>
+<td><code>changeTrust</code></td>
+<td>asset_issuer (incl. both legs of a liquidity pool share)</td>
+</tr>
+<tr>
+<td><code>allowTrust</code>, <code>setTrustLineFlags</code></td>
+<td>trustor, asset_issuer</td>
+</tr>
+<tr>
+<td><code>beginSponsoringFutureReserves</code></td>
+<td>sponsored</td>
+</tr>
+<tr>
+<td><code>clawback</code></td>
+<td>clawback_from</td>
+</tr>
+<tr>
+<td><code>manageSellOffer</code>, <code>manageBuyOffer</code>, <code>createPassiveSellOffer</code></td>
+<td>issuers of selling/buying assets</td>
+</tr>
+<tr>
+<td><code>invokeHostFunction</code></td>
+<td>contract (when <code>resolveContract</code> is supplied)</td>
+</tr>
+<tr>
+<td>any op with a different <code>source</code></td>
+<td>operation_source</td>
+</tr>
+</tbody></table>
+</div><p>Fee-bump transactions are unwrapped to the inner transaction.</p>
+
+<h2 id="10-webhooks"><a class="anchor" href="#10-webhooks" aria-hidden="true">#</a>10. Webhooks</h2>
+<p>Configure in Compass: Settings &gt; Notifications. Merkle Science sends a JSON <code>POST</code> when the risk level of a transaction, address or customer changes, with your static key in <code>X-WEBHOOK-KEY</code>.</p>
+<pre><code class="language-ts">import { createWebhookHandler } from &quot;@merklescience/stellar-security-sdk&quot;;
+
+export const POST = createWebhookHandler({
+  webhookKey: process.env.MERKLE_WEBHOOK_KEY!,
+  onAddress: async (a) =&gt; { guard.invalidate(a.identifier); /* hold accounts, alert ops */ },
+  onTransaction: async (t) =&gt; {},
+  onCustomer: async (c) =&gt; {},
+});
+</code></pre>
+<p>Payload:</p>
+<pre><code class="language-json">{ &quot;object&quot;: { &quot;entity_type&quot;: &quot;address&quot;, &quot;url&quot;: &quot;https://...&quot; }, &quot;data&quot;: { &quot;identifier&quot;: &quot;G...&quot;, &quot;blockchain&quot;: 13, &quot;risk_level&quot;: 4, &quot;...&quot;: &quot;...&quot; } }
+</code></pre>
+<p><code>verifyWebhook(headers, rawBody, key)</code> is available for custom frameworks. The key is compared in constant time; failures throw <code>WebhookVerificationError</code> (handler returns 401).</p>
+
+<h2 id="11-errors-retries-and-rate-limits"><a class="anchor" href="#11-errors-retries-and-rate-limits" aria-hidden="true">#</a>11. Errors, retries and rate limits</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Error</th>
+<th>When</th>
+<th><code>retryable</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AuthenticationError</code></td>
+<td>401 / 403</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>ValidationError</code></td>
+<td>400 / 404 / 422, or bad SDK config</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>RateLimitError</code></td>
+<td>429, or local quota guard would wait longer than <code>maxQueueMs</code> (<code>retryAfterMs</code> set)</td>
+<td>yes (API 429 only)</td>
+</tr>
+<tr>
+<td><code>NetworkError</code></td>
+<td>timeout, DNS, connection reset</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>MerkleScienceError</code></td>
+<td>base class; 5xx are retryable</td>
+<td>5xx / 408</td>
+</tr>
+</tbody></table>
+</div><p>Retry presets:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Delays</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RETRY_INTERACTIVE</code> (default)</td>
+<td>500ms, 2s</td>
+<td>user is waiting on &quot;Send&quot;</td>
+</tr>
+<tr>
+<td><code>RETRY_BACKGROUND</code></td>
+<td>30s, 300s, 3,000s, 30,000s (Merkle Science recommendation)</td>
+<td>deposit workers, batch rescreens</td>
+</tr>
+</tbody></table>
+</div><p><code>Retry-After</code> on 429 is honoured. Default API quota: 100 calls/min, 1,000/hour, 10,000/day (contact your account manager for more). The guard&#39;s cache (10 min default) keeps repeat screens of the same address off your quota.</p>
+
+<h2 id="12-reference-tables"><a class="anchor" href="#12-reference-tables" aria-hidden="true">#</a>12. Reference tables</h2>
+<p>Risk levels (<code>risk_level</code>): 0 No Risk Detected, 1 Info, 2 Caution, 3 Medium, 4 High, 5 Critical.</p>
+<p>Alert levels (<code>level</code>): 1 Info, 2 Caution, 3 Medium, 4 High, 5 Critical.</p>
+<p>Direction (<code>type</code>): 1 Deposit, 2 Withdrawal.</p>
+<p>Blockchain codes (subset; call <code>getBlockchains()</code> for the live list): Bitcoin 0, Ethereum 1, Bitcoin SV 5, Dogecoin 6, Zilliqa 7, BNB Smart Chain 8, Polygon 9, Tron 10, Cardano 11, Polkadot 12, Stellar 13, Hedera 14, Cronos 15, Optimism 16, Arbitrum 17.</p>
+<p>Constants exported: <code>Blockchain</code>, <code>RiskLevel</code>, <code>AlertLevel</code>, <code>Direction</code>.</p>
+
+<h2 id="13-wallet-integration-guide-decaf-style-wallet"><a class="anchor" href="#13-wallet-integration-guide-decaf-style-wallet" aria-hidden="true">#</a>13. Wallet integration guide (Decaf-style wallet)</h2>
+<p>A consumer Stellar wallet (USDC payments, cash in/out through anchors, dApp signing) has four touch points. Full code in <code>examples/decaf-style-wallet/</code>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Moment</th>
+<th>SDK call</th>
+<th>Typical UX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>User enters / pastes / scans a recipient</td>
+<td><code>security.screenAddress(addr)</code></td>
+<td>Inline badge under the field</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Right before signing any transaction</td>
+<td><code>security.preflight({ transaction })</code></td>
+<td>Block, or warn with &quot;Send anyway&quot;</td>
+</tr>
+<tr>
+<td>3</td>
+<td>dApp / SEP-7 / WalletConnect signing request</td>
+<td><code>security.preflight({ xdr, networkPassphrase })</code></td>
+<td>Show risk on the approval sheet</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Funds arrive</td>
+<td><code>guard.screenTransaction(hash, { direction: &quot;incoming&quot; })</code> in a worker</td>
+<td>Hold or clear the deposit</td>
+</tr>
+<tr>
+<td>+</td>
+<td>Merkle re-scores a counterparty later</td>
+<td><code>createWebhookHandler</code></td>
+<td>Freeze, notify, invalidate cache</td>
+</tr>
+</tbody></table>
+</div><h3 id="backend"><a class="anchor" href="#backend" aria-hidden="true">#</a>Backend</h3>
+<pre><code class="language-ts">const guard = new StellarSecurityGuard({
+  client: new MerkleScienceClient({ apiKey: process.env.MERKLE_API_KEY! }),
+  policy: { ...WALLET_POLICY, blockEntityTypes: [&quot;sanction&quot;, &quot;darknet&quot;, &quot;ransomware&quot;, &quot;terror&quot;], onError: <span class="d d-warn">&quot;warn&quot;</span>, allowlist: [ANCHOR_ACCOUNT] },
+});
+
+app.use(&quot;/api/security&quot;, toNodeHandler(createSecurityHandler({
+  guard,
+  basePath: &quot;/api/security&quot;,
+  authorize: async (req) =&gt; { const s = await verifySession(req.headers.get(&quot;authorization&quot;)); return s ? { customerId: s.userId } : null; },
+  parseTransaction: (x, np) =&gt; TransactionBuilder.fromXDR(x, np),
+})));
+</code></pre>
+<h3 id="send-flow"><a class="anchor" href="#send-flow" aria-hidden="true">#</a>Send flow</h3>
+<pre><code class="language-ts">const tx = new TransactionBuilder(account, { fee: &quot;1000&quot;, networkPassphrase: Networks.PUBLIC })
+  .addOperation(Operation.payment({ destination: to, asset: USDC, amount }))
+  .setTimeout(120).build();
+
+const verdict = await security.preflight({ transaction: tx });
+if (verdict.decision === <span class="d d-block">&quot;block&quot;</span>) return showBlocked(verdict);
+if (verdict.decision === <span class="d d-warn">&quot;warn&quot;</span> &amp;&amp; !(await userConfirms(verdict.reasons))) return;
+tx.sign(keypair);
+await horizon.submitTransaction(tx);
+</code></pre>
+<h3 id="deposit-monitoring"><a class="anchor" href="#deposit-monitoring" aria-hidden="true">#</a>Deposit monitoring</h3>
+<pre><code class="language-ts">horizon.payments().forAccount(userAccount).cursor(&quot;now&quot;).stream({
+  onmessage: async (p) =&gt; {
+    if (p.to !== userAccount) return;
+    const c = await guard.screenTransaction(p.transaction_hash, { customerId, direction: &quot;incoming&quot;, customerAddress: userAccount });
+    if (c.decision === <span class="d d-block">&quot;block&quot;</span>) await holdDeposit(customerId, p.transaction_hash, c.reasons);
+  },
+});
+</code></pre>
+<h3 id="recommended-policy-by-flow"><a class="anchor" href="#recommended-policy-by-flow" aria-hidden="true">#</a>Recommended policy by flow</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Flow</th>
+<th><code>onError</code></th>
+<th>Block at</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Self-custody send</td>
+<td><code>warn</code></td>
+<td>High (4)</td>
+<td>Warn on Medium; let users proceed with an explicit confirmation.</td>
+</tr>
+<tr>
+<td>Custodial withdrawal / anchor cash-out</td>
+<td><code>block</code></td>
+<td>High (4)</td>
+<td>Regulated flow - fail closed, route to manual review.</td>
+</tr>
+<tr>
+<td>dApp signing</td>
+<td><code>warn</code></td>
+<td>High (4)</td>
+<td>Also enable <code>screenContracts</code> if covered by your plan.</td>
+</tr>
+<tr>
+<td>Deposits</td>
+<td><code>warn</code></td>
+<td>High (4)</td>
+<td>Hold rather than reject - funds already on-chain.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="14-security-checklist"><a class="anchor" href="#14-security-checklist" aria-hidden="true">#</a>14. Security checklist</h2>
+<ul>
+<li>API key only on the server; the browser entry has no key parameter.</li>
+<li><code>authorize</code> derives <code>customerId</code> from your session - clients can&#39;t attribute screens to other users.</li>
+<li>Raw reports (entity names, exposures) are stripped from HTTP responses unless <code>exposeReports: true</code>.</li>
+<li>Secret seeds pasted into an address field are detected and never sent anywhere.</li>
+<li>Muxed accounts are resolved to the on-chain account before screening, so a memo id can&#39;t hide a flagged account.</li>
+<li>Verify <code>X-WEBHOOK-KEY</code> on every webhook (the handler does it in constant time).</li>
+<li>Log <code>Verdict.screenedAt</code> and <code>reasons</code> with the transaction hash for audit.</li>
+</ul>
+
+    <footer>Merkle Science Security SDK for Stellar · Apache-2.0 · Underlying REST API documented at docs.merklescience.com</footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  function copy(text, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = o; }, 1200); };
+    try { navigator.clipboard.writeText(text).then(done, function () { select(btn); }); } catch (e) { select(btn); }
+  }
+  function select(btn) {
+    var el = btn.parentElement.querySelector("code"); var r = document.createRange(); r.selectNodeContents(el);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  document.getElementById("copy-install").addEventListener("click", function (e) { copy(document.getElementById("inst").textContent, e.currentTarget); });
+  document.querySelectorAll("main pre").forEach(function (pre) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+    b.addEventListener("click", function () { copy(pre.querySelector("code").textContent, b); });
+    pre.appendChild(b);
+  });
+  var mq = window.matchMedia("(max-width: 860px)"); var d = document.getElementById("navd");
+  function sync() { d.open = !mq.matches; } sync(); mq.addEventListener("change", sync);
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav.rail a"));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function spy() {
+    var y = window.scrollY + 120, idx = 0;
+    heads.forEach(function (h, i) { if (h && h.offsetTop <= y) idx = i; });
+    links.forEach(function (a, i) { a.classList.toggle("on", i === idx); });
+  }
+  window.addEventListener("scroll", spy, { passive: true }); spy();
+})();
+</script>

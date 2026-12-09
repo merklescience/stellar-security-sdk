@@ -1,0 +1,72 @@
+{
+  "name": "@merklescience/stellar-security-sdk",
+  "version": "0.1.0",
+  "description": "Merkle Science Security SDK for Stellar wallets and dApps - pre-sign counterparty screening, deposit monitoring and webhooks on the Merkle Science Compass API.",
+  "license": "Apache-2.0",
+  "author": "Merkle Science <support@merklescience.com>",
+  "homepage": "https://github.com/merklescience/stellar-security-sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/merklescience/stellar-security-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/merklescience/stellar-security-sdk/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "docs",
+    "examples"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm test",
+    "perf": "node scripts/perf-report.mjs",
+    "docs": "node scripts/build-docs.mjs docs/api-reference.html"
+  },
+  "peerDependencies": {
+    "@stellar/stellar-sdk": ">=12"
+  },
+  "peerDependenciesMeta": {
+    "@stellar/stellar-sdk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "marked": "^14.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "aml",
+    "compliance",
+    "wallet",
+    "merkle-science",
+    "risk",
+    "sanctions"
+  ]
+}
